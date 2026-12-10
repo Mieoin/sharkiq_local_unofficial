@@ -29,15 +29,24 @@
           "robot_type": "Robot type",
           "self_empty_dock": "Has a self-emptying dock",
           "clean_edge": "Has CleanEdge air jets",
-          "scan_interval": "Polling interval (seconds)"
+          "scan_interval": "Polling interval (seconds)",
+          "floor_plan_image": "Floor plan picture",
+          "floor_plan_points": "Floor plan reference points"
         },
         "data_description": {
           "robot_type": "Decides which settings and cleaning modes are offered.",
           "self_empty_dock": "Adds Evac & Resume.",
           "clean_edge": "Adds the CleanEdge switch.",
-          "scan_interval": "Fallback polling; status is pushed live over MQTT. 5–600 seconds."
+          "scan_interval": "Fallback polling; status is pushed live over MQTT. 5–600 seconds.",
+          "floor_plan_image": "Optional: a picture of your floor plan that Home Assistant may read, e.g. /media/floor_plan.png. Adds a Floor plan camera with the cleaning drawn on it.",
+          "floor_plan_points": "Three spots, one per line, as x,y=u,v: x,y in metres on the robot's map, u,v in pixels on the picture."
         }
       }
+    },
+    "error": {
+      "floor_plan_not_allowed": "Home Assistant may not read files there. Put the picture in the media folder or under /config/www.",
+      "floor_plan_unreadable": "Could not open that picture.",
+      "floor_plan_points": "Give three points as x,y=u,v, not all on one line."
     }
   },
   "entity": {
@@ -49,6 +58,9 @@
     "camera": {
       "map": {
         "name": "Map"
+      },
+      "floor_plan": {
+        "name": "Floor plan"
       }
     },
     "number": {

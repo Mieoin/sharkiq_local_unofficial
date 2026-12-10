@@ -29,15 +29,24 @@
           "robot_type": "Type robot",
           "self_empty_dock": "Heeft een zelflegend station",
           "clean_edge": "Heeft CleanEdge-luchtstralen",
-          "scan_interval": "Pollinginterval (seconden)"
+          "scan_interval": "Pollinginterval (seconden)",
+          "floor_plan_image": "Afbeelding van de plattegrond",
+          "floor_plan_points": "Referentiepunten van de plattegrond"
         },
         "data_description": {
           "robot_type": "Bepaalt welke instellingen en schoonmaakmodi worden aangeboden.",
           "self_empty_dock": "Voegt Evac & Resume toe.",
           "clean_edge": "Voegt de CleanEdge-schakelaar toe.",
-          "scan_interval": "Reservepolling; de status komt live binnen via MQTT. 5–600 seconden."
+          "scan_interval": "Reservepolling; de status komt live binnen via MQTT. 5–600 seconden.",
+          "floor_plan_image": "Optioneel: een afbeelding van je plattegrond die Home Assistant mag lezen, bijv. /media/floor_plan.png. Voegt een camera 'Plattegrond' toe met de schoonmaak erop getekend.",
+          "floor_plan_points": "Drie punten, één per regel, als x,y=u,v: x,y in meters op de kaart van de robot, u,v in pixels op de afbeelding."
         }
       }
+    },
+    "error": {
+      "floor_plan_not_allowed": "Home Assistant mag daar geen bestanden lezen. Zet de afbeelding in de mediamap of onder /config/www.",
+      "floor_plan_unreadable": "Kan die afbeelding niet openen.",
+      "floor_plan_points": "Geef drie punten als x,y=u,v die niet op één lijn liggen."
     }
   },
   "entity": {
@@ -49,6 +58,9 @@
     "camera": {
       "map": {
         "name": "Kaart"
+      },
+      "floor_plan": {
+        "name": "Plattegrond"
       }
     },
     "number": {

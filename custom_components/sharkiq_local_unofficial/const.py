@@ -16,6 +16,9 @@ CONF_ROBOT_TYPE = "robot_type"
 CONF_SELF_EMPTY_DOCK = "self_empty_dock"
 CONF_CLEAN_EDGE = "clean_edge"
 CAPABILITY_OPTIONS = (CONF_ROBOT_TYPE, CONF_SELF_EMPTY_DOCK, CONF_CLEAN_EDGE)
+# The owner's floor plan picture and three map/picture reference points (floor_plan.py).
+CONF_FLOOR_PLAN_IMAGE = "floor_plan_image"
+CONF_FLOOR_PLAN_POINTS = "floor_plan_points"
 DEFAULT_ROBOT_TYPE = "lidar"
 DEFAULT_SELF_EMPTY_DOCK = True
 DEFAULT_CLEAN_EDGE = False

@@ -16,7 +16,13 @@ from homeassistant.config_entries import (
 from homeassistant.const import CONF_HOST, CONF_NAME
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers.selector import SelectSelector, SelectSelectorConfig, SelectSelectorMode
+from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
+)
 
 from sharklocal.compat import ROBOT_TYPES
 
@@ -26,9 +32,12 @@ from sharklocal import (
     VacuumClient,
 )
 
+from .floor_plan import FloorPlan
 from .const import (
     CONF_MAPPING,
     CONF_CLEAN_EDGE,
+    CONF_FLOOR_PLAN_IMAGE,
+    CONF_FLOOR_PLAN_POINTS,
     CONF_ROBOT_TYPE,
     CONF_SCAN_INTERVAL,
     CONF_SELF_EMPTY_DOCK,
@@ -160,10 +169,21 @@ class SharkIQLocalOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Show and save the options form."""
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+            user_input = {k: v.strip() if isinstance(v, str) else v for k, v in user_input.items()}
+            if not user_input.get(CONF_FLOOR_PLAN_IMAGE):
+                # No picture, no floor plan: points on their own mean nothing.
+                user_input.pop(CONF_FLOOR_PLAN_IMAGE, None)
+                user_input.pop(CONF_FLOOR_PLAN_POINTS, None)
+            else:
+                errors = await self._check_floor_plan(
+                    user_input[CONF_FLOOR_PLAN_IMAGE], user_input.get(CONF_FLOOR_PLAN_POINTS, "")
+                )
+            if not errors:
+                return self.async_create_entry(title="", data=user_input)
 
-        options = self.config_entry.options
+        options = user_input or self.config_entry.options
         schema = vol.Schema(
             {
                 # Which robot this is decides which settings are offered.
@@ -190,7 +210,28 @@ class SharkIQLocalOptionsFlow(OptionsFlow):
                     cv.positive_int,
                     vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL),
                 ),
+                # An optional floor plan picture, placed by three reference points.
+                vol.Optional(
+                    CONF_FLOOR_PLAN_IMAGE,
+                    description={"suggested_value": options.get(CONF_FLOOR_PLAN_IMAGE)},
+                ): TextSelector(),
+                vol.Optional(
+                    CONF_FLOOR_PLAN_POINTS,
+                    description={"suggested_value": options.get(CONF_FLOOR_PLAN_POINTS)},
+                ): TextSelector(TextSelectorConfig(multiline=True)),
             }
         )
 
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
+
+    async def _check_floor_plan(self, path: str, points: str) -> dict[str, str]:
+        """Errors for a floor plan that would not load; none if it does."""
+        if not self.hass.config.is_allowed_path(path):
+            return {CONF_FLOOR_PLAN_IMAGE: "floor_plan_not_allowed"}
+        try:
+            await self.hass.async_add_executor_job(FloorPlan.load, path, points)
+        except ValueError:
+            return {CONF_FLOOR_PLAN_POINTS: "floor_plan_points"}
+        except OSError:
+            return {CONF_FLOOR_PLAN_IMAGE: "floor_plan_unreadable"}
+        return {}

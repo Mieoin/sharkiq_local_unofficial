@@ -29,15 +29,24 @@
           "robot_type": "Typ robota",
           "self_empty_dock": "Ma stację samoopróżniającą",
           "clean_edge": "Ma dysze powietrzne CleanEdge",
-          "scan_interval": "Interwał odpytywania (sekundy)"
+          "scan_interval": "Interwał odpytywania (sekundy)",
+          "floor_plan_image": "Obraz planu mieszkania",
+          "floor_plan_points": "Punkty odniesienia planu"
         },
         "data_description": {
           "robot_type": "Decyduje, jakie ustawienia i tryby sprzątania są dostępne.",
           "self_empty_dock": "Dodaje Evac & Resume.",
           "clean_edge": "Dodaje przełącznik CleanEdge.",
-          "scan_interval": "Odpytywanie zapasowe; stan przychodzi na bieżąco przez MQTT. 5–600 sekund."
+          "scan_interval": "Odpytywanie zapasowe; stan przychodzi na bieżąco przez MQTT. 5–600 sekund.",
+          "floor_plan_image": "Opcjonalnie: obraz planu mieszkania, który Home Assistant może odczytać, np. /media/floor_plan.png. Dodaje kamerę „Plan” z narysowanym sprzątaniem.",
+          "floor_plan_points": "Trzy punkty, po jednym w wierszu, jako x,y=u,v: x,y w metrach na mapie robota, u,v w pikselach na obrazie."
         }
       }
+    },
+    "error": {
+      "floor_plan_not_allowed": "Home Assistant nie może odczytywać plików w tym miejscu. Umieść obraz w folderze multimediów lub w /config/www.",
+      "floor_plan_unreadable": "Nie udało się otworzyć obrazu.",
+      "floor_plan_points": "Podaj trzy punkty jako x,y=u,v, które nie leżą na jednej linii."
     }
   },
   "entity": {
@@ -49,6 +58,9 @@
     "camera": {
       "map": {
         "name": "Mapa"
+      },
+      "floor_plan": {
+        "name": "Plan"
       }
     },
     "number": {

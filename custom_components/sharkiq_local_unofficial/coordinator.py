@@ -12,6 +12,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from sharklocal import codes as robot_codes
 from sharklocal import (
     ConnectError,
     SharklocalError,
@@ -37,6 +38,7 @@ from .const import (
     EVENT_VACUUM_EVENT,
 )
 from .codes import describe
+from .floor_plan import FloorPlan
 
 MAP_REQUEST_ATTEMPTS = 3
 
@@ -122,6 +124,12 @@ class SharkCoordinator(DataUpdateCoordinator[SharkData]):
         # it) arrives. Not durable: a restart mid-job just stops drawing it.
         self.job_target: JobTarget | None = None
         self.capabilities: Capabilities = capabilities_from_options({})
+        # The owner's floor plan, when one is set up (camera "Floor plan"), and the options it came from.
+        self.floor_plan: FloorPlan | None = None
+        self.floor_plan_options: tuple[str | None, str | None] = (None, None)
+        # Whether the robot knows where it is on its saved map (status field 41). Frames on the dock leave
+        # the field out, so the last answer holds; None until one arrives.
+        self.position_known: bool | None = None
         # The end-of-job map is published once, as the robot docks, so a job
         # that ended while this entry was down or the robot unreachable leaves
         # the last-job sensors on the one before. A docked robot re-sends its
@@ -183,8 +191,14 @@ class SharkCoordinator(DataUpdateCoordinator[SharkData]):
             self.async_update_listeners()
 
     @callback
+    def _note_position(self, status: VacuumStatus) -> None:
+        if status.relocation is not None:
+            self.position_known = robot_codes.RELOCATION_STATES.get(status.relocation) == "RS_SUCCESS"
+
+    @callback
     def _on_status(self, status: VacuumStatus) -> None:
         """Handle a status frame pushed by the robot."""
+        self._note_position(status)
         if status.map is not None:
             if status.map.persisted:
                 self._map_requests_left = 0
@@ -243,6 +257,7 @@ class SharkCoordinator(DataUpdateCoordinator[SharkData]):
             self._arm_map_request()
             raise UpdateFailed(f"Vacuum {self.host} error: {err}") from err
 
+        self._note_position(status)
         await self._request_missed_map(status)
 
         # Refresh wifi info on a time-based cadence (~5 min), not a fixed

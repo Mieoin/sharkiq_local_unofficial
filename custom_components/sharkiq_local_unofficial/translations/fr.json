@@ -29,15 +29,24 @@
           "robot_type": "Type de robot",
           "self_empty_dock": "Possède une base d’autovidage",
           "clean_edge": "Possède les jets d’air CleanEdge",
-          "scan_interval": "Intervalle d’interrogation (secondes)"
+          "scan_interval": "Intervalle d’interrogation (secondes)",
+          "floor_plan_image": "Image du plan",
+          "floor_plan_points": "Points de repère du plan"
         },
         "data_description": {
           "robot_type": "Détermine les réglages et modes de nettoyage proposés.",
           "self_empty_dock": "Ajoute Evac & Resume.",
           "clean_edge": "Ajoute l’interrupteur CleanEdge.",
-          "scan_interval": "Interrogation de secours ; l’état arrive en direct via MQTT. 5 à 600 secondes."
+          "scan_interval": "Interrogation de secours ; l’état arrive en direct via MQTT. 5 à 600 secondes.",
+          "floor_plan_image": "Facultatif : une image du plan de votre logement que Home Assistant peut lire, par ex. /media/floor_plan.png. Ajoute une caméra « Plan » avec le nettoyage dessiné dessus.",
+          "floor_plan_points": "Trois points, un par ligne, sous la forme x,y=u,v : x,y en mètres sur la carte du robot, u,v en pixels sur l'image."
         }
       }
+    },
+    "error": {
+      "floor_plan_not_allowed": "Home Assistant ne peut pas lire de fichiers à cet endroit. Placez l'image dans le dossier des médias ou sous /config/www.",
+      "floor_plan_unreadable": "Impossible d'ouvrir cette image.",
+      "floor_plan_points": "Indiquez trois points sous la forme x,y=u,v, qui ne soient pas alignés."
     }
   },
   "entity": {
@@ -49,6 +58,9 @@
     "camera": {
       "map": {
         "name": "Carte"
+      },
+      "floor_plan": {
+        "name": "Plan"
       }
     },
     "number": {

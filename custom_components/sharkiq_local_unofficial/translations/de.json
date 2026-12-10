@@ -29,15 +29,24 @@
           "robot_type": "Robotertyp",
           "self_empty_dock": "Hat eine Absaugstation",
           "clean_edge": "Hat CleanEdge-Luftdüsen",
-          "scan_interval": "Abfrageintervall (Sekunden)"
+          "scan_interval": "Abfrageintervall (Sekunden)",
+          "floor_plan_image": "Grundriss-Bild",
+          "floor_plan_points": "Grundriss-Bezugspunkte"
         },
         "data_description": {
           "robot_type": "Legt fest, welche Einstellungen und Reinigungsarten angeboten werden.",
           "self_empty_dock": "Fügt Evac & Resume hinzu.",
           "clean_edge": "Fügt den CleanEdge-Schalter hinzu.",
-          "scan_interval": "Ersatzabfrage; der Status kommt live über MQTT. 5–600 Sekunden."
+          "scan_interval": "Ersatzabfrage; der Status kommt live über MQTT. 5–600 Sekunden.",
+          "floor_plan_image": "Optional: ein Bild Ihres Grundrisses, das Home Assistant lesen darf, z. B. /media/floor_plan.png. Fügt eine Kamera „Grundriss“ hinzu, auf der die Reinigung eingezeichnet ist.",
+          "floor_plan_points": "Drei Stellen, eine pro Zeile, als x,y=u,v: x,y in Metern auf der Karte des Roboters, u,v in Pixeln auf dem Bild."
         }
       }
+    },
+    "error": {
+      "floor_plan_not_allowed": "Home Assistant darf dort keine Dateien lesen. Legen Sie das Bild in den Medienordner oder unter /config/www.",
+      "floor_plan_unreadable": "Das Bild konnte nicht geöffnet werden.",
+      "floor_plan_points": "Geben Sie drei Punkte als x,y=u,v an, die nicht auf einer Linie liegen."
     }
   },
   "entity": {
@@ -49,6 +58,9 @@
     "camera": {
       "map": {
         "name": "Karte"
+      },
+      "floor_plan": {
+        "name": "Grundriss"
       }
     },
     "number": {

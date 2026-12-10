@@ -15,6 +15,8 @@ from homeassistant.helpers.typing import ConfigType
 from sharklocal import SharklocalError, VacuumClient
 
 from .const import (
+    CONF_FLOOR_PLAN_IMAGE,
+    CONF_FLOOR_PLAN_POINTS,
     CONF_HOST,
     CONF_MAPPING,
     CONF_SCAN_INTERVAL,
@@ -26,6 +28,7 @@ from .const import (
     PLATFORMS,
 )
 from .coordinator import STORAGE_VERSION, SharkCoordinator, capabilities_from_options
+from .floor_plan import FloorPlan
 from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -69,6 +72,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass, client, entry.entry_id, host, scan_interval, use_mqtt
     )
     coordinator.capabilities = capabilities_from_options(entry.options)
+    if use_mqtt:
+        await _async_load_floor_plan(hass, entry, coordinator)
 
     try:
         await coordinator.async_setup()
@@ -92,8 +97,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Apply options: a new scan interval in place, new capabilities by reloading."""
     coordinator: SharkCoordinator = hass.data[DOMAIN][entry.entry_id]
-    if coordinator.capabilities != capabilities_from_options(entry.options):
-        # Which entities exist depends on what the robot has.
+    if coordinator.capabilities != capabilities_from_options(entry.options) or (
+        coordinator.floor_plan_options != _floor_plan_options(entry)
+    ):
+        # Which entities exist depends on what the robot has, and on a floor plan.
         hass.config_entries.async_schedule_reload(entry.entry_id)
         return
     new_interval: int = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
@@ -101,6 +108,24 @@ async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> Non
     _LOGGER.debug(
         "Updated %s poll interval to %ss", coordinator.host, new_interval
     )
+
+
+def _floor_plan_options(entry: ConfigEntry) -> tuple[str | None, str | None]:
+    return entry.options.get(CONF_FLOOR_PLAN_IMAGE), entry.options.get(CONF_FLOOR_PLAN_POINTS)
+
+
+async def _async_load_floor_plan(hass: HomeAssistant, entry: ConfigEntry, coordinator: SharkCoordinator) -> None:
+    """Load the owner's floor plan, if one is set; a broken one is logged and left out."""
+    coordinator.floor_plan_options = (path, points) = _floor_plan_options(entry)
+    if not path:
+        return
+    if not hass.config.is_allowed_path(path):
+        _LOGGER.warning("Floor plan %s is outside the folders Home Assistant may read; not used", path)
+        return
+    try:
+        coordinator.floor_plan = await hass.async_add_executor_job(FloorPlan.load, path, points or "")
+    except (OSError, ValueError) as err:
+        _LOGGER.warning("Floor plan %s not used: %s", path, err)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

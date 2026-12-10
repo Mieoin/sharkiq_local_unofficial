@@ -29,15 +29,24 @@
           "robot_type": "Tipo di robot",
           "self_empty_dock": "Ha una base di svuotamento automatico",
           "clean_edge": "Ha i getti d’aria CleanEdge",
-          "scan_interval": "Intervallo di interrogazione (secondi)"
+          "scan_interval": "Intervallo di interrogazione (secondi)",
+          "floor_plan_image": "Immagine della planimetria",
+          "floor_plan_points": "Punti di riferimento della planimetria"
         },
         "data_description": {
           "robot_type": "Decide quali impostazioni e modalità di pulizia vengono offerte.",
           "self_empty_dock": "Aggiunge Evac & Resume.",
           "clean_edge": "Aggiunge l’interruttore CleanEdge.",
-          "scan_interval": "Interrogazione di riserva; lo stato arriva in diretta via MQTT. 5–600 secondi."
+          "scan_interval": "Interrogazione di riserva; lo stato arriva in diretta via MQTT. 5–600 secondi.",
+          "floor_plan_image": "Facoltativo: un'immagine della planimetria che Home Assistant può leggere, ad es. /media/floor_plan.png. Aggiunge una telecamera «Planimetria» con la pulizia disegnata sopra.",
+          "floor_plan_points": "Tre punti, uno per riga, come x,y=u,v: x,y in metri sulla mappa del robot, u,v in pixel sull'immagine."
         }
       }
+    },
+    "error": {
+      "floor_plan_not_allowed": "Home Assistant non può leggere file in quella posizione. Metti l'immagine nella cartella dei media o in /config/www.",
+      "floor_plan_unreadable": "Impossibile aprire l'immagine.",
+      "floor_plan_points": "Indica tre punti come x,y=u,v, non tutti sulla stessa linea."
     }
   },
   "entity": {
@@ -49,6 +58,9 @@
     "camera": {
       "map": {
         "name": "Mappa"
+      },
+      "floor_plan": {
+        "name": "Planimetria"
       }
     },
     "number": {

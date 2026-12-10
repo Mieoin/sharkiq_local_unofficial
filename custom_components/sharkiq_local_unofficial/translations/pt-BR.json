@@ -29,15 +29,24 @@
           "robot_type": "Tipo de robô",
           "self_empty_dock": "Tem base de autoesvaziamento",
           "clean_edge": "Tem jatos de ar CleanEdge",
-          "scan_interval": "Intervalo de consulta (segundos)"
+          "scan_interval": "Intervalo de consulta (segundos)",
+          "floor_plan_image": "Imagem da planta",
+          "floor_plan_points": "Pontos de referência da planta"
         },
         "data_description": {
           "robot_type": "Define quais configurações e modos de limpeza são oferecidos.",
           "self_empty_dock": "Adiciona o Evac & Resume.",
           "clean_edge": "Adiciona o interruptor CleanEdge.",
-          "scan_interval": "Consulta de reserva; o status chega ao vivo pelo MQTT. 5–600 segundos."
+          "scan_interval": "Consulta de reserva; o status chega ao vivo pelo MQTT. 5–600 segundos.",
+          "floor_plan_image": "Opcional: uma imagem da planta da casa que o Home Assistant possa ler, por exemplo /media/floor_plan.png. Adiciona uma câmera \"Planta\" com a limpeza desenhada.",
+          "floor_plan_points": "Três pontos, um por linha, como x,y=u,v: x,y em metros no mapa do robô, u,v em pixels na imagem."
         }
       }
+    },
+    "error": {
+      "floor_plan_not_allowed": "O Home Assistant não pode ler arquivos nesse local. Coloque a imagem na pasta de mídia ou em /config/www.",
+      "floor_plan_unreadable": "Não foi possível abrir essa imagem.",
+      "floor_plan_points": "Informe três pontos como x,y=u,v que não estejam na mesma linha."
     }
   },
   "entity": {
@@ -49,6 +58,9 @@
     "camera": {
       "map": {
         "name": "Mapa"
+      },
+      "floor_plan": {
+        "name": "Planta"
       }
     },
     "number": {
