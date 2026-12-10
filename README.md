@@ -1,13 +1,14 @@
 # Shark IQ (Local, Unofficial) — Home Assistant Integration
 
-[![hassfest](https://github.com/rellerton/sharkiq_local_unofficial/actions/workflows/hassfest.yml/badge.svg)](https://github.com/rellerton/sharkiq_local_unofficial/actions/workflows/hassfest.yml)
-[![HACS](https://github.com/rellerton/sharkiq_local_unofficial/actions/workflows/hacs.yml/badge.svg)](https://github.com/rellerton/sharkiq_local_unofficial/actions/workflows/hacs.yml)
-[![Tests](https://github.com/rellerton/sharkiq_local_unofficial/actions/workflows/test.yml/badge.svg)](https://github.com/rellerton/sharkiq_local_unofficial/actions/workflows/test.yml)
+[![hassfest](https://github.com/Mieoin/sharkiq_local_unofficial/actions/workflows/hassfest.yml/badge.svg)](https://github.com/Mieoin/sharkiq_local_unofficial/actions/workflows/hassfest.yml)
+[![HACS](https://github.com/Mieoin/sharkiq_local_unofficial/actions/workflows/hacs.yml/badge.svg)](https://github.com/Mieoin/sharkiq_local_unofficial/actions/workflows/hacs.yml)
+[![Tests](https://github.com/Mieoin/sharkiq_local_unofficial/actions/workflows/test.yml/badge.svg)](https://github.com/Mieoin/sharkiq_local_unofficial/actions/workflows/test.yml)
 
 > [!IMPORTANT]
-> This fork is an experimental RV2500AA-focused build based on Andrew's map and
-> controls branch. It has completed a multi-run Home Assistant 2026.10 lab soak,
-> but it is not a HACS default repository.
+> This is [rellerton's fork](https://github.com/rellerton/sharkiq_local_unofficial) (0.4.3, itself built on
+> Andrew's map and controls branch) with one addition: a **floor plan camera** that draws the cleaning on your own
+> floor plan picture (see [Floor plan](#floor-plan)). Everything else is rellerton's 0.4.3 unchanged. It is not a
+> HACS default repository.
 
 A Home Assistant custom integration for **Shark IQ robot vacuums**, powered by the [`sharklocal`](https://github.com/sharkiqlibs/sharklocal) library. Talks to your vacuums entirely over your LAN — no cloud account or internet round-trip.
 
@@ -35,13 +36,13 @@ Supports **multiple vacuums** — add each one through the UI and they appear as
 
 1. In HACS, go to **Integrations**
 2. Click the three-dot menu (top right) → **Custom repositories**
-3. Add `https://github.com/rellerton/sharkiq_local_unofficial` with category **Integration**
+3. Add `https://github.com/Mieoin/sharkiq_local_unofficial` with category **Integration**
 4. Find **Shark IQ (Local, Unofficial)** in the integrations list and install
 5. Restart Home Assistant
 
 ### Option B: Manual
 
-1. Download the latest release zip from the [Releases page](https://github.com/rellerton/sharkiq_local_unofficial/releases)
+1. Download the latest release zip from the [Releases page](https://github.com/Mieoin/sharkiq_local_unofficial/releases)
 2. Extract and copy `custom_components/sharkiq_local_unofficial/` into your HA `config/custom_components/` directory
 3. Restart Home Assistant
 
@@ -84,6 +85,31 @@ After setup, click **Configure** on the integration card (Settings → Devices &
 - **60+ seconds** — fine if you mostly drive automations off MQTT mode-change events (which push instantly regardless of poll rate); battery numbers will just be staler
 
 Range: 5 to 600 seconds. Changes apply immediately, no restart needed.
+
+## Floor plan
+
+The **Map** camera draws the robot's own map. If you have a floor plan picture of the floor the robot cleans, a
+second camera, **Floor plan**, can draw the cleaning on that instead: the area cleaned so far, the path, the robot
+with its heading, its dock, and the rooms or spot a job was sent to clean.
+
+1. Put the picture (PNG or JPEG) where Home Assistant may read it, for example the media folder: **Media → Local
+   media → Upload**, which stores it in `/media`. A plan drawn north-up, without furniture, works best.
+2. **Settings → Devices & services → Shark IQ (Local, Unofficial) → Configure**:
+   - **Floor plan picture**: the path, for example `/media/floor_plan.png`.
+   - **Floor plan reference points**: three spots, one per line, written `x,y=u,v`: `x,y` in metres on the robot's
+     map, `u,v` in pixels on your picture. Pick three spots far apart and not in a line, such as three corners.
+3. The **Floor plan** camera appears. Show it with a picture-entity card (`camera_view: auto`).
+
+**Finding the reference points.** The robot's map uses the same metres as the `clean_spot` action, with the dock
+near `0,0`. The Map camera publishes `calibration_points` (map metres ↔ its own pixels), so a spot you can see on
+both pictures (a room corner, a doorway) can be read off the Map picture and converted to metres, then read in pixels
+on your plan in any image editor. Any rotation, scale or mirror between the two works: the three points define it.
+
+**When the path is hidden.** A robot that starts away from its dock, or has not yet found its position, maps in a
+frame of its own. The path is drawn only while the robot reports a position fix (and, after a Home Assistant restart,
+only if most of its map lands on the picture), so you never see it in the wrong place; the dock stays drawn.
+
+The Floor plan camera also publishes the reference points as `calibration_points`, for vacuum map cards.
 
 ## Example automation
 
@@ -133,6 +159,7 @@ automation:
 
 ## Credits
 
+- [`rellerton/sharkiq_local_unofficial`](https://github.com/rellerton/sharkiq_local_unofficial) — the fork this one adds the floor plan to
 - [`rellerton/sharklocal`](https://github.com/rellerton/sharklocal) — the pinned development library used by this fork
 - [`andrew-from-toronto/sharkiq_local_unofficial`](https://github.com/andrew-from-toronto/sharkiq_local_unofficial) — map, controls, and state-decoding development base
 - The Shark IQ reverse-engineering community

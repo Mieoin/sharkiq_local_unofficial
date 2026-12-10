@@ -2,16 +2,16 @@
   "domain": "sharkiq_local_unofficial",
   "name": "Shark IQ (Local, Unofficial)",
   "codeowners": [
-    "@rellerton"
+    "@Mieoin"
   ],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/rellerton/sharkiq_local_unofficial",
+  "documentation": "https://github.com/Mieoin/sharkiq_local_unofficial",
   "integration_type": "device",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/rellerton/sharkiq_local_unofficial/issues",
+  "issue_tracker": "https://github.com/Mieoin/sharkiq_local_unofficial/issues",
   "requirements": [
     "git+https://github.com/rellerton/sharklocal@b878bc814dbb34b258094684532bc8c797f7f75e#sharklocal==0.3.0.dev16"
   ],
-  "version": "0.4.3"
+  "version": "0.4.3.1"
 }

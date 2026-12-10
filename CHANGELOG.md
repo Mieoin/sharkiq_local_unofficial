@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.3.1] - 2026-12-10
+
+Mieoin's fork of rellerton's 0.4.3.
+
+### Added
+- Floor plan camera: the cleaned area, path, robot, dock and the rooms or spot a job was sent to, drawn on the
+  owner's own floor plan picture, placed by three reference points in the options. The path is drawn only while the
+  robot reports a position fix, so a map in a frame of its own (a start away from the dock) never lands in the
+  wrong place.
+
 ## [0.4.3] - 2026-11-02
 
 ### Changed

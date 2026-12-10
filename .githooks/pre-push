@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Refuse to push if the tests fail.
+#
+# Enable once per clone:   git config core.hooksPath .githooks
+# Skip in an emergency:    git push --no-verify
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+python="${PYTHON:-}"
+if [ -z "$python" ] && [ -x .venv/bin/python ]; then python=.venv/bin/python; fi
+python="${python:-python3}"
+
+if ! "$python" -c "import pytest_homeassistant_custom_component" 2>/dev/null; then
+    echo "pre-push: '$python' has no test dependencies (see requirements_test.txt)." >&2
+    exit 1
+fi
+echo "pre-push: tests..."
+"$python" -m pytest -q -p no:cacheprovider tests/
