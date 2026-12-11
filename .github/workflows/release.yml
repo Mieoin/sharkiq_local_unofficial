@@ -1,0 +1,35 @@
+name: Release
+
+# Push a tag vX.Y.Z (or vX.Y.Z.N) after bumping "version" in custom_components/sharkiq_local_unofficial/manifest.json and adding
+# a "## [X.Y.Z]" section to CHANGELOG.md. A tag with a hyphen (v0.2.0-beta1) makes a pre-release.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the manifest version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          manifest="$(jq -r .version custom_components/sharkiq_local_unofficial/manifest.json)"
+          if [ "$tag" != "$manifest" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME but manifest.json says $manifest"; exit 1
+          fi
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v ver="${GITHUB_REF_NAME#v}" '/^## /{ if (inside) exit; if (index($0, "[" ver "]")) { inside=1; next } } inside' \
+            CHANGELOG.md | sed -e '/./,$!d' > notes.md
+          [ -s notes.md ] || { echo "::error::No CHANGELOG section for ${GITHUB_REF_NAME#v}"; exit 1; }
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flag=""; case "$GITHUB_REF_NAME" in *-*) flag="--prerelease";; esac
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md $flag
