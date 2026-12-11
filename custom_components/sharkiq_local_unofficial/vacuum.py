@@ -41,6 +41,9 @@ MODE_TO_ACTIVITY: dict[VacuumMode, VacuumActivity] = {
 }
 
 FAN_SPEEDS = [level.value for level in SuctionLevel]
+# Not a suction level: a fan speed that makes area cleans and Start clean rooms in Matrix (two-pass) mode, so the
+# choice sits next to "Clean by area" in the vacuum's dialog. The robot picks the suction for those.
+MATRIX = "matrix"
 
 
 async def async_setup_entry(
@@ -62,7 +65,7 @@ class SharkVacuum(SharkBaseEntity, StateVacuumEntity, RestoreEntity):
     """Representation of a Shark IQ vacuum."""
 
     _attr_name = None  # uses device name
-    _attr_fan_speed_list = FAN_SPEEDS
+    _attr_translation_key = "vacuum"  # translates the fan speeds
 
     # "stop" is the robot's return-to-dock command, so stopping sends it home.
     _BASE_FEATURES = (
@@ -81,22 +84,31 @@ class SharkVacuum(SharkBaseEntity, StateVacuumEntity, RestoreEntity):
         super().__init__(coordinator, entry_title)
         self._attr_unique_id = f"{coordinator.unique_id}_vacuum"
         self._attr_supported_features = self._BASE_FEATURES
+        self._attr_fan_speed_list = list(FAN_SPEEDS)
         if coordinator.use_mqtt:
             self._attr_supported_features |= self._MQTT_FEATURES
             if coordinator.capabilities.has_rooms:
                 self._attr_supported_features |= VacuumEntityFeature.CLEAN_AREA
+                if coordinator.capabilities.has_ultra_clean:
+                    self._attr_fan_speed_list.append(MATRIX)
         self._segments_checked: list[str] | None = None
 
     async def async_added_to_hass(self) -> None:
         """Restore the last suction level set."""
         await super().async_added_to_hass()
         if (last := await self.async_get_last_state()) is not None:
-            self.coordinator.restore_suction(last.attributes.get("fan_speed"))
+            fan_speed = last.attributes.get("fan_speed")
+            if fan_speed == MATRIX and MATRIX in self.fan_speed_list:
+                self.coordinator.matrix = True
+            else:
+                self.coordinator.restore_suction(fan_speed)
         self._check_segments()
 
     @property
     def fan_speed(self) -> str | None:
-        """The last suction level set (the robot never reports it)."""
+        """Matrix, or the last suction level set (the robot never reports it)."""
+        if self.coordinator.matrix:
+            return MATRIX
         return self.coordinator.suction.value if self.coordinator.suction else None
 
     @callback
@@ -152,6 +164,14 @@ class SharkVacuum(SharkBaseEntity, StateVacuumEntity, RestoreEntity):
         """Start cleaning, or resume a paused job."""
         data = self.coordinator.data
         resuming = data is not None and data.status.mode == VacuumMode.PAUSED
+        if self.coordinator.matrix and not resuming:
+            # Matrix for the whole home: every room of the map, in Matrix mode.
+            if not (rooms := self._room_names()):
+                raise ServiceValidationError(
+                    "Matrix needs the robot's rooms; start one room clean from the SharkClean app first"
+                )
+            await self.async_clean_rooms(rooms, matrix=True)
+            return
         if not resuming:
             await self._reapply_suction()
         await self._command("start_cleaning", self.coordinator.client.start_cleaning())
@@ -186,7 +206,7 @@ class SharkVacuum(SharkBaseEntity, StateVacuumEntity, RestoreEntity):
         A spot clean runs its own fixed level (90%) whatever is set, so it is
         not sent there.
         """
-        if self.coordinator.suction is None:
+        if self.coordinator.suction is None or self.coordinator.matrix:
             return
         try:
             await self.coordinator.client.set_suction(self.coordinator.suction)
@@ -196,11 +216,14 @@ class SharkVacuum(SharkBaseEntity, StateVacuumEntity, RestoreEntity):
             ) from err
 
     async def async_set_fan_speed(self, fan_speed: str, **kwargs: Any) -> None:
-        """Set the suction level."""
-        if fan_speed not in FAN_SPEEDS:
+        """Set the suction level, or choose Matrix cleaning."""
+        if fan_speed not in self.fan_speed_list:
             raise ServiceValidationError(
-                f"Unknown fan speed {fan_speed!r}; choose from {FAN_SPEEDS}"
+                f"Unknown fan speed {fan_speed!r}; choose from {self.fan_speed_list}"
             )
+        if fan_speed == MATRIX:
+            self.coordinator.set_matrix(True)
+            return
         await self._command(
             "set_suction", self.coordinator.async_set_suction(SuctionLevel(fan_speed))
         )
@@ -245,8 +268,10 @@ class SharkVacuum(SharkBaseEntity, StateVacuumEntity, RestoreEntity):
             resolved.append(exact)
         return resolved
 
-    async def async_clean_rooms(self, rooms: list[str], matrix: bool = False) -> None:
-        """Clean the named rooms, optionally with a Matrix (two-pass) clean."""
+    async def async_clean_rooms(self, rooms: list[str], matrix: bool | None = None) -> None:
+        """Clean the named rooms, with a Matrix (two-pass) clean if asked, or if Matrix is the fan speed."""
+        if matrix is None:
+            matrix = self.coordinator.matrix
         if matrix and not self.coordinator.capabilities.has_ultra_clean:
             raise ServiceValidationError("This robot type has no Matrix clean")
         names = self.resolve_rooms(rooms)

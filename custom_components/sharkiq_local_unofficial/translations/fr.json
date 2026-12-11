@@ -166,6 +166,20 @@
       "underglow_lights": {
         "name": "Éclairage inférieur"
       }
+    },
+    "vacuum": {
+      "vacuum": {
+        "state_attributes": {
+          "fan_speed": {
+            "state": {
+              "eco": "Eco",
+              "normal": "Normale",
+              "max": "Max",
+              "matrix": "Matrix"
+            }
+          }
+        }
+      }
     }
   },
   "services": {

@@ -27,7 +27,8 @@ def async_setup_services(hass: HomeAssistant) -> None:
         schema=cv.make_entity_service_schema(
             {
                 vol.Required("rooms"): vol.All(cv.ensure_list, [cv.string], vol.Length(min=1)),
-                vol.Optional("matrix", default=False): cv.boolean,
+                # Without it, Matrix follows the vacuum's fan speed ("matrix" or not).
+                vol.Optional("matrix"): cv.boolean,
             }
         ),
         func="async_clean_rooms",

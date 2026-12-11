@@ -166,6 +166,20 @@
       "underglow_lights": {
         "name": "Podświetlenie dolne"
       }
+    },
+    "vacuum": {
+      "vacuum": {
+        "state_attributes": {
+          "fan_speed": {
+            "state": {
+              "eco": "Eco",
+              "normal": "Normalna",
+              "max": "Max",
+              "matrix": "Matrix"
+            }
+          }
+        }
+      }
     }
   },
   "services": {

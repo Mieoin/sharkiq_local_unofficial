@@ -119,6 +119,9 @@ class SharkCoordinator(DataUpdateCoordinator[SharkData]):
         # once — so the last level set is held here, shared by the vacuum's fan
         # speed and the suction select, and restored by them after a restart.
         self.suction: SuctionLevel | None = None
+        # Matrix (two-pass) cleaning, chosen as the vacuum's fan speed "matrix": area cleans and Start then
+        # clean rooms in Matrix mode. Held here like suction; choosing a suction level turns it off.
+        self.matrix = False
         # Live frames do not say what a job was sent to clean, so the target of
         # a job started here is held until the end-of-job map (which records
         # it) arrives. Not durable: a restart mid-job just stops drawing it.
@@ -173,6 +176,13 @@ class SharkCoordinator(DataUpdateCoordinator[SharkData]):
         """Set the suction level and remember it."""
         await self.client.set_suction(level)
         self.suction = level
+        self.matrix = False
+        self.async_update_listeners()
+
+    @callback
+    def set_matrix(self, on: bool) -> None:
+        """Choose Matrix cleaning for area cleans and Start (nothing is sent to the robot)."""
+        self.matrix = on
         self.async_update_listeners()
 
     @callback
