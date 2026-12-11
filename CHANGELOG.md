@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.3.2] - 2026-12-10
+
+### Added
+- Matrix cleaning from the vacuum's dialog: the fan speed list has "Matrix" on robots with rooms and Matrix Clean.
+  With it chosen, cleaning by area cleans those rooms in Matrix mode, and Start cleans every room that way. Any
+  suction level turns it off again.
+
+### Changed
+- `clean_rooms` without `matrix` follows the fan speed (Matrix or not) instead of always cleaning normally.
+
 ## [0.4.3.1] - 2026-12-10
 
 Mieoin's fork of rellerton's 0.4.3.

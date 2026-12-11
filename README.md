@@ -6,8 +6,9 @@
 
 > [!IMPORTANT]
 > This is [rellerton's fork](https://github.com/rellerton/sharkiq_local_unofficial) (0.4.3, itself built on
-> Andrew's map and controls branch) with one addition: a **floor plan camera** that draws the cleaning on your own
-> floor plan picture (see [Floor plan](#floor-plan)). Everything else is rellerton's 0.4.3 unchanged. It is not a
+> Andrew's map and controls branch) with two additions: a **floor plan camera** that draws the cleaning on your own
+> floor plan picture (see [Floor plan](#floor-plan)), and **Matrix cleaning from the vacuum's dialog** (see
+> [Matrix clean](#matrix-clean)). Everything else is rellerton's 0.4.3 unchanged. It is not a
 > HACS default repository.
 
 A Home Assistant custom integration for **Shark IQ robot vacuums**, powered by the [`sharklocal`](https://github.com/sharkiqlibs/sharklocal) library. Talks to your vacuums entirely over your LAN — no cloud account or internet round-trip.
@@ -85,6 +86,14 @@ After setup, click **Configure** on the integration card (Settings → Devices &
 - **60+ seconds** — fine if you mostly drive automations off MQTT mode-change events (which push instantly regardless of poll rate); battery numbers will just be staler
 
 Range: 5 to 600 seconds. Changes apply immediately, no restart needed.
+
+## Matrix clean
+
+Home Assistant's **Clean by area** (the vacuum's dialog, voice, the `vacuum.clean_area` action) takes only areas, so
+Matrix (two-pass) cleaning is a choice in the **fan speed** list beside it: on robots with rooms and Matrix Clean, the
+list is Eco, Normal, Max and **Matrix**. With Matrix chosen, cleaning by area cleans those rooms in Matrix mode, and
+Start cleans every room of the map that way; the robot picks the suction. Choosing Eco, Normal or Max (or a level in
+the Suction select) turns Matrix off. The `clean_rooms` action takes `matrix: true/false` to override it per call.
 
 ## Floor plan
 
