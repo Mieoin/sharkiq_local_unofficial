@@ -13,5 +13,5 @@
   "requirements": [
     "git+https://github.com/rellerton/sharklocal@b878bc814dbb34b258094684532bc8c797f7f75e#sharklocal==0.3.0.dev16"
   ],
-  "version": "0.4.3.2"
+  "version": "0.4.3.3"
 }

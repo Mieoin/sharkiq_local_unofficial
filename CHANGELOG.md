@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.3.3] - 2026-12-12
+
+### Added
+- The vacuum's `last_job_rooms` attribute: how much of each room the last job cleaned (percent, as the robot reports
+  on docking), for the rooms the job was sent to. A robot sent home ends its job; this lets an automation carry on
+  later with the rooms it left unfinished.
+
 ## [0.4.3.2] - 2026-12-10
 
 ### Added
