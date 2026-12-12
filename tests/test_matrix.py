@@ -156,3 +156,20 @@ async def test_matrix_survives_a_restart(hass, robot):
     mock_restore_cache(hass, [State(VACUUM, "docked", {"fan_speed": "matrix"})])
     await setup(hass)
     assert hass.states.get(VACUUM).attributes["fan_speed"] == "matrix"
+
+
+async def test_last_job_rooms_says_how_far_the_job_got(hass, robot):
+    import dataclasses
+
+    entry = await setup(hass)
+    vacuum_map = decode_frame("sharkiq_persisted_map_frame.b64")
+    rooms = [dataclasses.replace(room, selected=False, coverage=None) for room in vacuum_map.named_rooms]
+    rooms[1] = dataclasses.replace(rooms[1], selected=True, coverage=0.374)
+    rooms[3] = dataclasses.replace(rooms[3], selected=True, coverage=None)
+    await push(hass, entry, docked_status(map=dataclasses.replace(vacuum_map, rooms=rooms)))
+    assert hass.states.get(VACUUM).attributes["last_job_rooms"] == {"Room": 37, "Hallway": None}
+
+    # A whole-home job selects no room: every room counts.
+    rooms = [dataclasses.replace(room, selected=False, coverage=0.9) for room in vacuum_map.named_rooms]
+    await push(hass, entry, docked_status(map=dataclasses.replace(vacuum_map, rooms=rooms, job_started=vacuum_map.job_started)))
+    assert hass.states.get(VACUUM).attributes["last_job_rooms"] == {"Bathroom.": 90, "Room": 90, "Laundry Room": 90, "Hallway": 90}

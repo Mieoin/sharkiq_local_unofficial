@@ -142,7 +142,24 @@ class SharkVacuum(SharkBaseEntity, StateVacuumEntity, RestoreEntity):
             attrs["matrix_clean"] = bool(status.job_active and status.deep_clean)
         if rooms := self._room_names():
             attrs["rooms"] = [name.strip() for name in rooms]
+        if (job_rooms := self._last_job_rooms()) is not None:
+            attrs["last_job_rooms"] = job_rooms
         return attrs
+
+    def _last_job_rooms(self) -> dict[str, int | None] | None:
+        """How much of each room the last job cleaned, in percent, as the robot reported it on docking.
+
+        The rooms the job was sent to (all of them for a whole-home job); None for a room the robot gave no figure
+        for. Lets an automation carry on with the rooms a job left unfinished.
+        """
+        job = self.coordinator.data.persisted_map if self.coordinator.data else None
+        if job is None or not (rooms := job.named_rooms):
+            return None
+        chosen = [room for room in rooms if room.selected] or rooms
+        return {
+            room.name.strip(): None if room.coverage is None else round(room.coverage * 100)
+            for room in chosen
+        }
 
     # ------------------------------------------------------------------
     # Commands
