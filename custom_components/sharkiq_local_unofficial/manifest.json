@@ -1,6 +1,9 @@
 {
   "domain": "sharkiq_local_unofficial",
   "name": "Shark IQ (Local, Unofficial)",
+  "categories": [
+    "appliances_cleaning.cleaning"
+  ],
   "codeowners": [
     "@Mieoin"
   ],

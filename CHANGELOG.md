@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+- `manifest.json` lists the integration's category (`appliances_cleaning.cleaning`, as core's `sharkiq` does), which
+  the Marketplace validation asks for.
+- CI: `actions/checkout` and `actions/setup-python` v7 (Node 24; Node 20 is deprecated on GitHub runners); Tests,
+  hassfest and HACS validation can also be run by hand (Actions tab, *Run workflow*).
+
 ## [0.4.3.3] - 2026-12-12
 
 ### Added
